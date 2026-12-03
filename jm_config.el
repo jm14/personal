@@ -136,3 +136,70 @@
                          (list (format "BOB_API_KEY=%s" retrieved-key))
                          :context-buffer buffer)))
        :new-shell t))))
+
+;; Get bob to add code inline while working in a file, refactor, and explain
+;; c-x b [i r e]
+(defun my/bob--target-bounds ()
+  "Return (BEG . END) for active region, enclosing top-level defun, or current paragraph."
+  (cond
+   ((use-region-p)
+    (cons (region-beginning) (region-end)))
+   ((bounds-of-thing-at-point 'defun)
+    (bounds-of-thing-at-point 'defun))
+   (t
+    (cons (save-excursion (backward-paragraph) (skip-chars-forward " \t\n") (point))
+          (save-excursion (forward-paragraph) (skip-chars-backward " \t\n") (point))))))
+
+(defun my/bob-implement-comment-in-file ()
+  "Implement the comment at point or active region directly in the file."
+  (interactive)
+  (let* ((file (or (buffer-file-name)
+                   (user-error "Buffer must be visiting a saved file")))
+         (bounds (my/bob--target-bounds))
+         (beg (car bounds))
+         (end (cdr bounds))
+         (code (buffer-substring-no-properties beg end))
+         (prompt (format "In file `%s` (lines %d-%d), implement the Clojure code described by this comment directly in the file right below the comment. Apply the edit directly to the file:\n\n%s"
+                         file (line-number-at-pos beg) (line-number-at-pos end) code)))
+    (save-buffer)
+    (deactivate-mark)
+    (agent-shell-insert :text prompt :submit t)))
+
+(defun my/bob-refactor-in-file (instruction)
+  "Refactor the selected region or enclosing Clojure top-level form in place."
+  (interactive "sRefactor instruction: ")
+  (let* ((file (or (buffer-file-name)
+                   (user-error "Buffer must be visiting a saved file")))
+         (bounds (my/bob--target-bounds))
+         (beg (car bounds))
+         (end (cdr bounds))
+         (code (buffer-substring-no-properties beg end))
+         (prompt (format "In file `%s` (lines %d-%d), refactor the following Clojure form according to this instruction: \"%s\". Replace the form directly in the file (do not just print it in chat):\n\n%s"
+                         file (line-number-at-pos beg) (line-number-at-pos end) instruction code)))
+    (save-buffer)
+    (deactivate-mark)
+    (agent-shell-insert :text prompt :submit t)))
+
+(defun my/bob-explain-in-file (&optional as-comments)
+  "Explain the selected region or enclosing Clojure form.
+With prefix arg (C-u), insert the explanation as ;; comments above the form in the file."
+  (interactive "P")
+  (let* ((file (or (buffer-file-name)
+                   (user-error "Buffer must be visiting a saved file")))
+         (bounds (my/bob--target-bounds))
+         (beg (car bounds))
+         (end (cdr bounds))
+         (code (buffer-substring-no-properties beg end))
+         (prompt (if as-comments
+                     (format "In file `%s` (lines %d-%d), add a concise Clojure docstring and brief inline `;;` comments explaining how this function works directly in the file:\n\n%s"
+                             file (line-number-at-pos beg) (line-number-at-pos end) code)
+                   (format "Briefly explain what this Clojure code from `%s` (lines %d-%d) does, including any edge cases:\n\n%s"
+                           file (line-number-at-pos beg) (line-number-at-pos end) code))))
+    (save-buffer)
+    (deactivate-mark)
+    (agent-shell-insert :text prompt :submit t)))
+
+(with-eval-after-load 'clojure-mode
+  (define-key clojure-mode-map (kbd "C-c b i") #'my/bob-implement-comment-in-file)
+  (define-key clojure-mode-map (kbd "C-c b r") #'my/bob-refactor-in-file)
+  (define-key clojure-mode-map (kbd "C-c b e") #'my/bob-explain-in-file))
