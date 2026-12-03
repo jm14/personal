@@ -32,11 +32,26 @@
   ;; and won't remember your buffers from the previous session.
   )
 
+;; Rejig smartparen on mac
+(with-eval-after-load 'smartparens
+  ;; Slurp & Barf (Arrow direction = where the paren moves)
+  (define-key smartparens-mode-map (kbd "s-<right>")   'sp-forward-slurp-sexp)  ;; ⌘ → (push right paren out)
+  (define-key smartparens-mode-map (kbd "s-<left>")    'sp-forward-barf-sexp)   ;; ⌘ ← (pull right paren in)
+  (define-key smartparens-mode-map (kbd "s-S-<left>")  'sp-backward-slurp-sexp) ;; ⌘ Shift ← (push left paren out)
+  (define-key smartparens-mode-map (kbd "s-S-<right>") 'sp-backward-barf-sexp)  ;; ⌘ Shift → (pull left paren in)
+
+  ;; Core Structure (Mnemonic letters with ⌘)
+  (define-key smartparens-mode-map (kbd "s-r") 'sp-raise-sexp)     ;; ⌘ r = Raise
+  (define-key smartparens-mode-map (kbd "s-u") 'sp-splice-sexp)    ;; ⌘ u = Unwrap
+  (define-key smartparens-mode-map (kbd "s-t") 'sp-transpose-sexp) ;; ⌘ t = Transpose (swap)
+  (define-key smartparens-mode-map (kbd "s-w") 'sp-wrap-round))    ;; ⌘ w = Wrap in ()
+
+
+
 ;;(with-eval-after-load 'whitespace
 ;;  (setq whitespace-style (delq 'lines-tail whitespace-style))
 ;;  (setq whitespace-style (delq 'lines whitespace-style)))
 ;;
-
 (use-package whitespace
   :config
   (setq whitespace-style (delq 'lines-tail whitespace-style))
