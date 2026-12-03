@@ -209,3 +209,5 @@ With prefix arg (C-u), insert the explanation as ;; comments above the form in t
   (define-key clojure-mode-map (kbd "C-c b i") #'my/bob-implement-comment-in-file)
   (define-key clojure-mode-map (kbd "C-c b r") #'my/bob-refactor-in-file)
   (define-key clojure-mode-map (kbd "C-c b e") #'my/bob-explain-in-file))
+
+(global-display-line-numbers-mode -1)
