@@ -1,1 +1,5 @@
+(setq package-install-upgrade-built-in t)
 (setq prelude-theme nil)
+(require 'package)
+(add-to-list 'package-archives '("nongnu" . "https://elpa.nongnu.org/nongnu/") t)
+(add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)

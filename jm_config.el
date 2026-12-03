@@ -68,6 +68,12 @@
   (setq zone-programs [zone-pgm-drip])
   (zone-when-idle 300)) ; 5 minutes
 
+;; Dirvish is a nice directory/file/preview search view
+(use-package dirvish
+  :ensure t
+  :init
+  (dirvish-override-dired-mode))
+
 ;; grip show markdown preview in browser,  mermaid, et
 (use-package grip-mode
   :ensure t
