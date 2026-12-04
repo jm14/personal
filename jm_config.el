@@ -1,12 +1,6 @@
 ;; -*- lexical-binding: t; -*-
 (load-theme 'modus-vivendi t)
 
-;; (with-eval-after-load 'python
-;;   (setq python-shell-interpreter "ipython"
-;;         python-shell-interpreter-args "-i --simple-prompt --colors=NoColor --pprint")
-;;   ;; Reclaim C-c C-f for sending the function definition to the REPL
-;;   (define-key python-mode-map (kbd "C-c C-f") 'python-shell-send-defun))
-
 (use-package python
   :defer t
   :custom
@@ -17,9 +11,6 @@
         ("C-c C-f" . python-shell-send-defun)))
 
 ;; Ensure perspective is installed
-;; Ensure both required packages are downloaded and installed
-;;(prelude-require-package 'perspective)
-
 (use-package perspective
   :ensure t
   :custom
@@ -46,22 +37,12 @@
   (define-key smartparens-mode-map (kbd "s-t") 'sp-transpose-sexp) ;; ⌘ t = Transpose (swap)
   (define-key smartparens-mode-map (kbd "s-w") 'sp-wrap-round))    ;; ⌘ w = Wrap in ()
 
-
-
-;;(with-eval-after-load 'whitespace
-;;  (setq whitespace-style (delq 'lines-tail whitespace-style))
-;;  (setq whitespace-style (delq 'lines whitespace-style)))
-;;
 (use-package whitespace
   :config
   (setq whitespace-style (delq 'lines-tail whitespace-style))
   (setq whitespace-style (delq 'lines whitespace-style)))
 
 ;; fun and games
-;;(with-eval-after-load 'zone
-;;  (setq zone-programs [zone-pgm-drip])) ; always run the matrix style char drop
-;;(zone-when-idle 300) ; 300 seconds
-
 (use-package zone
   :functions zone-when-idle
   :config
@@ -211,3 +192,10 @@ With prefix arg (C-u), insert the explanation as ;; comments above the form in t
   (define-key clojure-mode-map (kbd "C-c b e") #'my/bob-explain-in-file))
 
 (global-display-line-numbers-mode -1)
+;; Make Left Command = Meta (M-), Right Command = Super (s-)
+(when (eq system-type 'darwin)
+  ;; Standard GNU Emacs / emacs-plus
+  (setq ns-command-modifier 'meta
+        ns-right-command-modifier 'super
+        ns-option-modifier 'none
+        ns-right-option-modifier 'none))
