@@ -68,6 +68,20 @@
   ;; (setq grip-github-password "your-personal-access-token")
   )
 
+;; Ensure use-package is available (built-in on Emacs 29+)
+(use-package jq-mode
+  :ensure t
+  :commands (jq-mode jq-interactively)
+  :mode ("\\.jq\\'" . jq-mode)
+  :init
+  ;; Make jq-interactively available without loading jq-mode fully
+  (autoload 'jq-interactively "jq-mode")
+
+  :config
+  ;; Bind only after json-mode is loaded
+  (with-eval-after-load 'json-mode
+    (define-key json-mode-map (kbd "C-c C-j") #'jq-interactively)))
+
 ;; Define dependencies and main package for agentic processing
 
 ;; 1. Ensure dependencies are pulled from MELPA automatically
