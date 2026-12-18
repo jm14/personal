@@ -8,7 +8,8 @@
       '((fullscreen . fullboth)
         (undecorated . t)
         ;;(tool-bar-lines . 0)
-        (vertical-scroll-bars . nil)
+        (vertical-scroll-bars . right)
+        (scroll-bar-width . 15)
         (horizontal-scroll-bars . nil)))
 
 ;; Remove inner side gutters (fringes) and split-window divider bars

@@ -53,7 +53,13 @@
 (use-package dirvish
   :ensure t
   :init
-  (dirvish-override-dired-mode))
+  (dirvish-override-dired-mode 1)
+  :config
+  (add-hook 'window-setup-hook
+            (lambda ()
+              (when (derived-mode-p 'dired-mode)
+                (dirvish default-directory)))))
+
 
 ;; grip show markdown preview in browser,  mermaid, et
 (use-package grip-mode
